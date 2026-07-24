@@ -1,0 +1,67 @@
+backend:
+  name: github
+  repo: WOONGGILLEE/nanumfs-web
+  branch: main
+
+# 업로드하는 사진이 저장되는 위치
+media_folder: "assets/img/board/uploads"
+public_folder: "/assets/img/board/uploads"
+
+locale: ko
+
+# 게시판별 관리 화면
+collections:
+  # 공지사항 (제목 + 날짜 + 본문 + 사진)
+  - name: "notice"
+    label: "공지사항"
+    files:
+      - name: "list"
+        label: "공지사항 글 목록"
+        file: "assets/data/cms/notice.json"
+        format: "json"
+        fields:
+          - label: "글 목록 (맨 위가 최신)"
+            name: "posts"
+            widget: "list"
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { label: "제목", name: "title", widget: "string" }
+              - { label: "날짜", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+              - { label: "내용", name: "body", widget: "markdown", required: false }
+              - { label: "사진(여러 장 가능)", name: "images", widget: "list", field: { label: "사진", name: "image", widget: "image" }, required: false }
+
+  # 부고알림 (제목 + 날짜 + 사진 1장)
+  - name: "obituary"
+    label: "부고알림"
+    files:
+      - name: "list"
+        label: "부고 목록"
+        file: "assets/data/cms/obituary.json"
+        format: "json"
+        fields:
+          - label: "부고 목록 (맨 위가 최신)"
+            name: "posts"
+            widget: "list"
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { label: "제목 (예: 故 홍길동님 - 삼가 고인의 명복을 빕니다)", name: "title", widget: "string" }
+              - { label: "날짜", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+              - { label: "부고장 사진", name: "image", widget: "image" }
+
+  # 장례후기 (제목 + 날짜 + 사진)
+  - name: "reviews"
+    label: "장례후기"
+    files:
+      - name: "list"
+        label: "후기 목록"
+        file: "assets/data/cms/reviews.json"
+        format: "json"
+        fields:
+          - label: "후기 목록 (맨 위가 최신)"
+            name: "posts"
+            widget: "list"
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { label: "제목", name: "title", widget: "string" }
+              - { label: "날짜", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+              - { label: "후기 사진", name: "image", widget: "image" }

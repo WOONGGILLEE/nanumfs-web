@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장례비용 견적 계산기 | 나눔라이프(주)</title>
+<meta name="description" content="나눔라이프(주) 무료 장례비용 견적, 장례 유형·규모·상품·옵션을 선택하면 예상 비용을 바로 확인. 월 납입금 없는 100% 후불제. 24시간 상담 1600-4409">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* ===== 견적 계산기 전용 ===== */
+.est-hero{background:linear-gradient(160deg,#0f2340,#1b3a6b);color:#fff;padding:64px 0 40px;text-align:center;position:relative}
+.est-hero .eyebrow{color:var(--gold-soft)}
+.est-hero h1{color:#fff;font-size:38px;margin-bottom:14px}
+.est-hero p{color:#d4ddec;font-size:16px;max-width:600px;margin:0 auto}
+.est-hero .free-badge{display:inline-flex;gap:8px;align-items:center;background:var(--gold);color:#fff;font-weight:700;padding:8px 18px;border-radius:999px;font-size:14px;margin-bottom:20px}
+
+.est-wrap{max-width:860px;margin:0 auto;padding:0 24px 90px;position:relative;z-index:2}
+.est-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:0;overflow:hidden}
+
+/* 진행 스텝 */
+.steps{display:flex;background:var(--ivory);border-bottom:1px solid var(--line)}
+.steps .step{flex:1;text-align:center;padding:18px 6px;font-size:13px;color:var(--muted);position:relative;font-weight:600}
+.steps .step .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d9d3c6;color:#fff;font-size:13px;margin-bottom:6px;transition:.3s}
+.steps .step.active{color:var(--navy)}
+.steps .step.active .n{background:var(--navy)}
+.steps .step.done .n{background:var(--gold)}
+.steps .step .lbl{display:block}
+
+/* 패널 */
+.panel{padding:40px 42px;display:none;animation:fade .4s}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h2{font-size:23px;margin-bottom:6px}
+.panel .sub{color:var(--muted);font-size:14.5px;margin-bottom:26px}
+
+/* 선택 옵션 */
+.opts{display:grid;gap:14px}
+.opts.cols2{grid-template-columns:1fr 1fr}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:20px 22px;cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff}
+.opt:hover{border-color:var(--gold-soft);background:#fdfbf7}
+.opt.sel{border-color:var(--navy);background:#f4f7fc;box-shadow:0 0 0 3px rgba(27,58,107,.08)}
+.opt .t{font-weight:600;color:var(--ink);font-size:16px}
+.opt .d{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.opt .price{font-family:"Noto Serif KR",serif;font-weight:600;color:var(--navy);font-size:16px;white-space:nowrap}
+.opt .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:grid;place-items:center;transition:.2s}
+.opt.sel .check{border-color:var(--navy);background:var(--navy)}
+.opt.sel .check::after{content:"✓";color:#fff;font-size:13px;font-weight:700}
+.opt-left{display:flex;gap:14px;align-items:flex-start}
+
+/* 옵션(멀티, 체크박스형) */
+.addon .check{border-radius:7px}
+.addon.sel .check{border-radius:7px}
+
+/* 네비 버튼 */
+.panel-nav{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+.panel-nav .btn{flex:0 0 auto}
+.btn-prev{background:#eee;color:var(--text)}
+.btn-prev:hover{background:#e2ddd2}
+.btn-next{background:var(--navy);color:#fff}
+.btn-next:hover{background:var(--ink)}
+.btn-next[disabled]{opacity:.4;cursor:not-allowed}
+.btn-block{width:100%;justify-content:center}
+
+/* 결과 */
+.result{padding:40px 42px;display:none}
+.result.on{display:block}
+.result h2{font-size:24px;text-align:center;margin-bottom:6px}
+.result .sub{text-align:center;color:var(--muted);margin-bottom:28px;font-size:14.5px}
+.bill{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.bill .row{display:flex;justify-content:space-between;padding:15px 22px;font-size:15px;border-bottom:1px solid var(--line)}
+.bill .row:last-child{border-bottom:0}
+.bill .row .k{color:var(--text)}
+.bill .row .k small{display:block;color:var(--muted);font-size:12.5px}
+.bill .row .v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bill .row.total{background:var(--ink);color:#fff}
+.bill .row.total .k{color:#fff;font-weight:700;font-size:17px}
+.bill .row.total .v{color:var(--gold-soft);font-family:"Noto Serif KR",serif;font-size:24px}
+.range-note{text-align:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+.range-note b{color:var(--navy)}
+.disclaimer{background:#fff8ec;border:1px solid #ecdcb8;border-radius:12px;padding:16px 18px;font-size:13px;color:#8a6d33;line-height:1.7;margin:22px 0}
+.disclaimer b{color:#6b521f}
+.result-cta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.result-cta .btn{justify-content:center}
+.btn-call{background:var(--gold);color:#fff}
+.btn-kakao{background:#f7e600;color:#3c1e1e}
+.btn-print{background:var(--navy);color:#fff}
+.btn-restart{background:none;border:1.5px solid var(--line);color:var(--muted);margin-top:12px}
+.recommend-box{display:none;align-items:center;justify-content:space-between;gap:12px;background:#fff8e8;border:1px solid #ead5a6;border-radius:12px;padding:13px 16px;margin:-8px 0 18px;font-size:13px;color:#735b2e}
+.recommend-box.show{display:flex}
+.recommend-box b{color:var(--navy)}
+.mini-spec{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:7px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.mini-spec span::before{content:"✓";color:var(--gold);font-weight:700;margin-right:4px}
+.product-detail{display:none;margin-top:22px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.product-detail.show{display:block;animation:fade .3s}
+.product-detail-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;background:linear-gradient(145deg,var(--navy),var(--ink));color:#fff}
+.product-detail-head h3{color:#fff;font-size:19px;margin:0}
+.product-detail-head strong{font-family:"Nanum Myeongjo","Noto Serif KR",serif;color:var(--gold-soft);font-size:23px;white-space:nowrap}
+.product-detail-grid{display:grid;grid-template-columns:1fr 1fr}
+.product-spec{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;line-height:1.65}
+.product-spec:nth-child(even){border-right:0}
+.product-spec b{color:var(--navy)}
+.product-spec span{color:var(--text);word-break:keep-all}
+.product-detail-note{padding:14px 18px;background:#fff8ec;color:#765e31;font-size:12.5px;line-height:1.7}
+#presetProductDetail{margin-bottom:20px;box-shadow:var(--shadow-sm)}
+
+/* 지역·장례식장 기반 실비 자동견적 */
+.facility-est-wrap{max-width:1120px;margin:-30px auto 0;padding:0 24px 46px;position:relative;z-index:3}
+.facility-est-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.facility-est-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:30px 34px;border-bottom:1px solid var(--line)}
+.facility-est-head h2{font-family:"Noto Sans KR",sans-serif;font-size:25px;font-weight:700;margin:4px 0 6px}
+.facility-est-head p{color:var(--muted);font-size:14px}
+.facility-est-source{flex:none;background:#f7f2e8;border:1px solid #e7dac0;color:#765e31;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700}
+.facility-est-steps{display:grid;grid-template-columns:repeat(5,1fr);background:var(--ivory);border-bottom:1px solid var(--line)}
+.facility-est-step{padding:15px 10px;text-align:center;color:var(--muted);font-size:12px;font-weight:600;border-right:1px solid var(--line)}
+.facility-est-step:last-child{border-right:0}
+.facility-est-step b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#d8d1c2;color:#fff;margin-right:5px}
+.facility-est-step.on{color:var(--navy)}.facility-est-step.on b{background:var(--navy)}
+.facility-est-body{padding:30px 34px}
+.facility-est-fields{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr;gap:12px}
+.facility-est-field{display:grid;gap:7px}
+.facility-est-field label{font-size:12px;color:var(--navy);font-weight:700}
+.facility-est-field select{height:49px;width:100%;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:0 13px;color:var(--ink);font:inherit;outline:none}
+.facility-est-field select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,58,107,.08)}
+.facility-product-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:14px}
+.facility-calc-btn{height:49px;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 28px;font:inherit;font-weight:700;cursor:pointer}
+.facility-calc-btn:disabled{opacity:.4;cursor:not-allowed}
+.facility-est-result{display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:26px}
+.facility-est-result.on{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.facility-bill{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.facility-bill-head{padding:17px 20px;background:var(--ink);color:#fff}
+.facility-bill-head strong{display:block;font-size:18px}.facility-bill-head span{font-size:12px;color:#cbd5e4}
+.facility-bill-row{display:flex;justify-content:space-between;gap:15px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.facility-bill-row:last-child{border-bottom:0}.facility-bill-row b{color:var(--ink)}.facility-bill-row span{white-space:nowrap;color:var(--navy);font-weight:700}
+.facility-total{background:#f7f9fc;padding:19px 20px}
+.facility-total .label{font-size:13px;color:var(--muted)}
+.facility-total strong{display:block;color:var(--navy);font-family:"Noto Serif KR",serif;font-size:30px;margin:3px 0}
+.facility-total small{display:block;color:var(--muted);font-size:12px;line-height:1.65}
+.facility-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+.facility-result-actions a{display:flex;align-items:center;justify-content:center;min-height:43px;border-radius:9px;background:var(--gold);color:#fff;font-size:13px;font-weight:700;text-align:center}
+.facility-result-actions a:last-child{background:var(--navy)}
+.facility-est-disclaimer{margin-top:18px;padding:14px 16px;border-radius:10px;background:#fff8ec;border:1px solid #ead9b4;color:#765e31;font-size:12.5px;line-height:1.75}
+.estimate-section-title{max-width:860px;margin:0 auto 28px;padding:0 24px;text-align:center}
+.estimate-section-title h2{font-size:25px}.estimate-section-title p{color:var(--muted);font-size:14px;margin-top:6px}
+
+/* 요약 상단(결과내 선택내역) */
+.pick-summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+.pick-summary span{background:var(--ivory);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--navy);font-weight:600}
+
+.back-home{display:inline-flex;align-items:center;gap:6px;color:#cdd6e4;font-size:14px;margin-bottom:18px}
+.back-home:hover{color:#fff}
+
+@media(max-width:640px){
+  .panel,.result{padding:28px 22px}
+  .opts.cols2{grid-template-columns:1fr}
+  .est-hero h1{font-size:28px}
+  .steps .step .lbl{font-size:11px}
+  .result-cta{grid-template-columns:1fr}
+  .product-detail-grid{grid-template-columns:1fr}
+  .product-spec,.product-spec:nth-child(even){border-right:0}
+  .product-detail-head{align-items:flex-start}
+  .product-detail-head strong{font-size:19px}
+  .facility-est-wrap{padding:0 15px 38px}.facility-est-head{display:block;padding:24px 20px}.facility-est-source{display:inline-block;margin-top:12px}
+  .facility-est-steps{grid-template-columns:1fr 1fr}.facility-est-step{border-bottom:1px solid var(--line)}
+  .facility-est-fields{grid-template-columns:1fr}.facility-product-row{grid-template-columns:1fr}.facility-est-body{padding:24px 20px}
+  .facility-est-result.on{grid-template-columns:1fr}.facility-result-actions{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .header,.est-hero,.steps,.float-call,.result-cta,.btn-restart{display:none!important}
+  .est-wrap{margin:0 auto;padding:0;max-width:780px}
+  .est-card{box-shadow:none;border:0}
+  .result{display:block!important;padding:20px}
+}
+</style>
+
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/logo.png">
+<link rel="canonical" href="https://www.nanumfs.co.kr/estimate.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나눔라이프(주)">
+<meta property="og:title" content="장례비용 견적 계산기 | 나눔라이프(주)">
+<meta property="og:description" content="나눔라이프(주) 무료 장례비용 견적, 장례 유형·규모·상품·옵션을 선택하면 예상 비용을 바로 확인. 월 납입금 없는 100% 후불제. 24시간 상담 1600-4409">
+<meta property="og:url" content="https://www.nanumfs.co.kr/estimate.html">
+<meta property="og:image" content="https://www.nanumfs.co.kr/assets/img/main/s1_pc.jpg">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="장례비용 견적 계산기 | 나눔라이프(주)">
+<meta name="twitter:description" content="나눔라이프(주) 무료 장례비용 견적, 장례 유형·규모·상품·옵션을 선택하면 예상 비용을 바로 확인. 월 납입금 없는 100% 후불제. 24시간 상담 1600-4409">
+<meta name="twitter:image" content="https://www.nanumfs.co.kr/assets/img/main/s1_pc.jpg">
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="assets/img/logo.png" alt="나눔라이프(주)"></a>
+    <nav class="nav">
+      <div class="mi"><a href="company.html">회사소개</a><div class="drop"><a href="company.html">회사소개</a><a href="greeting.html">임직원인사글</a><a href="network.html">전국의전현황</a><a href="location.html">오시는길</a></div></div>
+      <div class="mi"><a href="biz.html">기업고객</a><div class="drop"><a href="biz.html">기업제휴안내</a><a href="biz-process.html">이용절차</a><a href="clients.html">기업고객회사</a><a href="manpower.html">기업인력파견</a></div></div>
+      <div class="mi"><a href="products.html">상품안내</a><div class="drop"><a href="products.html">나눔장례상품</a><a href="burial.html">나눔장지상품</a></div></div>
+      <div class="mi"><a href="process.html">이용안내</a><div class="drop"><a href="process.html">이용안내</a><a href="inquiry.html">상담문의</a></div></div>
+      <div class="mi"><a href="reviews.html">장례후기</a><div class="drop"><a href="reviews.html">장례후기</a><a href="obituary.html">부고알림</a></div></div>
+      <div class="mi"><a href="notice.html">고객센터</a><div class="drop"><a href="notice.html">공지사항</a><a href="info-board.html">장례정보</a></div></div>
+      <div class="mi"><a href="academy.html">장례지도사교육원</a><div class="drop"><a href="academy.html">입학안내 및 시설안내</a><a href="academy.html#faculty">교수진 소개</a><a href="https://m.place.naver.com/place/1436585154/review/visitor?entry=pll" target="_blank" rel="noopener">교육현장 네이버리뷰</a><a href="edu-gallery.html">교육현장 포토갤러리</a><a href="edu-notice.html">교육원 공지사항</a></div></div>
+      
+    </nav>
+    <div class="header-cta">
+      <a href="estimate.html" class="btn btn-primary">🧮 무료 견적</a>
+      <button class="hamburger" aria-label="메뉴" onclick="document.getElementById('mnav').classList.add('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 견적 히어로 -->
+<section class="est-hero">
+  <div class="wrap">
+    <a href="index.html" class="back-home">← 홈으로</a>
+    <div><span class="free-badge">무료 · 즉시 확인</span></div>
+    <span class="eyebrow">Funeral Cost Estimate</span>
+    <h1>장례비용 견적 계산기</h1>
+    <p>몇 가지만 선택하시면 예상 비용을 바로 안내해 드립니다<br>월 납입금 없는 100% 후불제로 미리 목돈 준비하실 필요 없습니다</p>
+  </div>
+</section>
+
+<section class="facility-est-wrap" aria-labelledby="facilityEstimateTitle">
+  <div class="facility-est-card">
+    <div class="facility-est-head">
+      <div>
+        <span class="eyebrow">FUNERAL FACILITY COST</span>
+        <h2 id="facilityEstimateTitle">지역·장례식장 실비 자동견적</h2>
+        <p>지역과 장례식장, 조문객 수를 선택하면 시설 실비와 나눔장례 상품을 분리해 계산합니다.</p>
+      </div>
+      <span class="facility-est-source">전국 장례식장 1,083곳 검색</span>
+    </div>
+    <div class="facility-est-steps" aria-hidden="true">
+      <div class="facility-est-step on" data-fstep="1"><b>1</b>시·도</div>
+      <div class="facility-est-step" data-fstep="2"><b>2</b>시·군·구</div>
+      <div class="facility-est-step" data-fstep="3"><b>3</b>장례식장</div>
+      <div class="facility-est-step" data-fstep="4"><b>4</b>조문객 수</div>
+      <div class="facility-est-step" data-fstep="5"><b>5</b>견적 결과</div>
+    </div>
+    <div class="facility-est-body">
+      <div class="facility-est-fields">
+        <div class="facility-est-field">
+          <label for="feRegion">1. 시·도 선택</label>
+          <select id="feRegion"><option value="">시·도를 선택하세요</option></select>
+        </div>
+        <div class="facility-est-field">
+          <label for="feDistrict">2. 시·군·구 선택</label>
+          <select id="feDistrict" disabled><option value="">시·군·구를 선택하세요</option></select>
+        </div>
+        <div class="facility-est-field">
+          <label for="feHall">3. 장례식장 선택</label>
+          <select id="feHall" disabled><option value="">장례식장을 선택하세요</option></select>
+        </div>
+        <div class="facility-est-field">
+          <label for="feGuests">4. 예상 조문객 수</label>
+          <select id="feGuests" disabled>
+            <option value="">인원을 선택하세요</option>
+            <option value="30">30명 내외</option>
+            <option value="50">50명 내외</option>
+            <option value="100">100명 내외</option>
+            <option value="150">150명 내외</option>
+            <option value="200">200명 내외</option>
+            <option value="300">300명 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="facility-product-row">
+        <div class="facility-est-field">
+          <label for="feProduct">나눔장례 상품 합산</label>
+          <select id="feProduct">
+            <option value="0">상품 미선택 · 장례식장 실비만 계산</option>
+            <option value="2300000">나눔장례 230 · 230만원</option>
+            <option value="3300000" selected>나눔장례 330 · 330만원</option>
+            <option value="4300000">나눔장례 430 · 430만원</option>
+          </select>
+        </div>
+        <button type="button" class="facility-calc-btn" id="feCalculate" disabled>자동견적 계산하기</button>
+      </div>
+
+      <div class="facility-est-result" id="feResult" aria-live="polite">
+        <div class="facility-bill">
+          <div class="facility-bill-head"><strong id="feResultHall"></strong><span id="feResultAddress"></span></div>
+          <div id="feBillRows"></div>
+        </div>
+        <div>
+          <div class="facility-total">
+            <div class="label">장례식장 실비 + 선택 상품 예상 합계</div>
+            <strong id="feGrandTotal"></strong>
+            <small id="feRange"></small>
+            <div class="facility-result-actions">
+              <a href="tel:16004409">1600-4409 전화상담</a>
+              <a href="products.html">상품 구성 확인</a>
+            </div>
+          </div>
+          <div class="facility-est-disclaimer">
+            <b>예상 견적 안내</b><br>
+            장례식장 공개정보와 지역·조문 규모별 기준값으로 계산한 참고용 예상 범위입니다. 실제 안치실·입관실·빈소·식대·제단 비용은 빈소 등급과 시설 고지요금, 실제 이용량에 따라 달라질 수 있습니다. 화장장·장지 비용은 포함되지 않습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="estimate-section-title">
+  <span class="eyebrow">NANUM FUNERAL PRODUCT</span>
+  <h2>나눔장례 상품·옵션 견적</h2>
+  <p>아래 계산기에서는 장례 유형과 230·330·430 상품 전체 구성, 추가 옵션을 비교할 수 있습니다.</p>
+</div>
+
+<div class="est-wrap">
+  <div class="product-detail" id="presetProductDetail" aria-live="polite"></div>
+  <div class="est-card">
+    <!-- 진행 스텝 -->
+    <div class="steps" id="steps">
+      <div class="step active" data-s="1"><span class="n">1</span><span class="lbl">장례 유형</span></div>
+      <div class="step" data-s="2"><span class="n">2</span><span class="lbl">조문 규모</span></div>
+      <div class="step" data-s="3"><span class="n">3</span><span class="lbl">상조 상품</span></div>
+      <div class="step" data-s="4"><span class="n">4</span><span class="lbl">추가 옵션</span></div>
+      <div class="step" data-s="5"><span class="n">5</span><span class="lbl">견적 결과</span></div>
+    </div>
+
+    <!-- STEP 1 유형 -->
+    <div class="panel on" data-p="1">
+      <h2>어떤 장례를 준비하시나요?</h2>
+      <p class="sub">상황에 맞는 유형을 선택해 주세요.</p>
+      <div class="opts" data-group="type" data-single="1">
+        <div class="opt" data-val="family" data-label="가족장">
+          <div class="opt-left"><div><div class="t">가족장</div><div class="d">가까운 가족·친지 중심의 차분한 장례</div></div></div>
+          <div class="check"></div>
+        </div>
+        <div class="opt" data-val="general" data-label="일반장">
+          <div class="opt-left"><div><div class="t">일반장</div><div class="d">조문객을 두루 모시는 일반적인 장례</div></div></div>
+          <div class="check"></div>
+        </div>
+        <div class="opt" data-val="company" data-label="기업장">
+          <div class="opt-left"><div><div class="t">기업장 · 단체장</div><div class="d">기업·기관 차원의 장례 및 복지 지원</div></div></div>
+          <div class="check"></div>
+        </div>
+      </div>
+      <div class="panel-nav">
+        <span></span>
+        <button class="btn btn-next" data-next disabled>다음 단계 →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 규모 -->
+    <div class="panel" data-p="2">
+      <h2>예상 조문 규모는 어느 정도인가요?</h2>
+      <p class="sub">빈소·식대 등 장례식장 실비 예상에 사용됩니다.</p>
+      <div class="opts" data-group="scale" data-single="1">
+        <div class="opt" data-val="small" data-label="소규모" data-amt="1500000">
+          <div class="opt-left"><div><div class="t">소규모 <span style="color:var(--muted);font-weight:400">~ 50명</span></div><div class="d">가족·가까운 지인 중심</div></div></div>
+          <div class="price">약 150만원~</div>
+        </div>
+        <div class="opt" data-val="medium" data-label="중규모" data-amt="3000000">
+          <div class="opt-left"><div><div class="t">중규모 <span style="color:var(--muted);font-weight:400">50 ~ 150명</span></div><div class="d">일반적인 조문 규모</div></div></div>
+          <div class="price">약 300만원~</div>
+        </div>
+        <div class="opt" data-val="large" data-label="대규모" data-amt="5000000">
+          <div class="opt-left"><div><div class="t">대규모 <span style="color:var(--muted);font-weight:400">150명 이상</span></div><div class="d">많은 조문객이 예상되는 경우</div></div></div>
+          <div class="price">약 500만원~</div>
+        </div>
+      </div>
+      <div class="panel-nav">
+        <button class="btn btn-prev" data-prev>← 이전</button>
+        <button class="btn btn-next" data-next disabled>다음 단계 →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 상품 -->
+    <div class="panel" data-p="3">
+      <h2>나눔장례 상품을 선택하세요</h2>
+      <p class="sub">월 납입금 없는 100% 후불제 · 상품별 실제 포함 구성을 확인하고 선택하세요</p>
+      <div class="recommend-box" id="recommendBox"><span>선택하신 조문 규모에는 <b id="recommendName">나눔장례 330</b>을 많이 선택합니다.</span><button type="button" class="btn" id="pickRecommend" style="padding:8px 12px;font-size:12px">추천 선택</button></div>
+      <div class="opts" data-group="product" data-single="1">
+        <div class="opt" data-val="p230" data-label="나눔장례 230만원" data-amt="2300000">
+          <div class="opt-left"><div><div class="t">나눔장례 230만원</div><div class="mini-spec"><span>도우미 3명·30시간</span><span>상복 각 4벌</span><span>버스/리무진 택1·200km</span><span>일반 유골함</span></div></div></div>
+          <div class="price">230만원</div>
+        </div>
+        <div class="opt" data-val="p330" data-label="나눔장례 330만원" data-amt="3300000">
+          <div class="opt-left"><div><div class="t">나눔장례 330만원 <span style="color:var(--gold);font-weight:600;font-size:12px">인기</span></div><div class="mini-spec"><span>도우미 5명·50시간</span><span>상복 각 7벌</span><span>버스+리무진·200km</span><span>2중 진공함</span></div></div></div>
+          <div class="price">330만원</div>
+        </div>
+        <div class="opt" data-val="p430" data-label="나눔장례 430만원" data-amt="4300000">
+          <div class="opt-left"><div><div class="t">나눔장례 430만원</div><div class="mini-spec"><span>도우미 6명·60시간</span><span>상복 남 10벌·여 필요량</span><span>버스+리무진·400km</span><span>3중 진공함</span></div></div></div>
+          <div class="price">430만원</div>
+        </div>
+        <div class="opt" data-val="mubin" data-label="나눔장례 무빈소" data-amt="0">
+          <div class="opt-left"><div><div class="t">나눔장례 무빈소</div><div class="mini-spec"><span>지도사·입관 지원</span><span>이송 앰뷸런스</span><span>화장·행정 안내</span><span>목함 제공</span></div></div></div>
+          <div class="price">상담</div>
+        </div>
+      </div>
+      <div class="product-detail" id="productDetail" aria-live="polite"></div>
+      <div class="panel-nav">
+        <button class="btn btn-prev" data-prev>← 이전</button>
+        <button class="btn btn-next" data-next disabled>다음 단계 →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 옵션 -->
+    <div class="panel" data-p="4">
+      <h2>추가로 필요한 옵션이 있으신가요?</h2>
+      <p class="sub">필요하신 항목만 선택하세요. (복수 선택 가능 · 선택 안 해도 됩니다)</p>
+      <div class="opts cols2" data-group="addon">
+        <div class="opt addon" data-val="bus" data-label="장의버스" data-amt="700000">
+          <div class="opt-left"><div class="check"></div><div><div class="t">45인승 장의버스</div><div class="d">유가족 단체 이동</div></div></div>
+          <div class="price">70만원</div>
+        </div>
+        <div class="opt addon" data-val="limo" data-label="추가 리무진" data-amt="400000">
+          <div class="opt-left"><div class="check"></div><div><div class="t">고인전용 리무진 추가</div><div class="d">고급 리무진·캐딜락</div></div></div>
+          <div class="price">40만원</div>
+        </div>
+        <div class="opt addon" data-val="urn" data-label="고급 봉안함" data-amt="500000">
+          <div class="opt-left"><div class="check"></div><div><div class="t">고급 봉안함</div><div class="d">목함·도자기함 등</div></div></div>
+          <div class="price">50만원</div>
+        </div>
+        <div class="opt addon" data-val="flower" data-label="프리미엄 꽃제단" data-amt="800000">
+          <div class="opt-left"><div class="check"></div><div><div class="t">프리미엄 꽃제단</div><div class="d">제단 장식 업그레이드</div></div></div>
+          <div class="price">80만원</div>
+        </div>
+      </div>
+      <div class="panel-nav">
+        <button class="btn btn-prev" data-prev>← 이전</button>
+        <button class="btn btn-next" data-next>견적 확인하기 →</button>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div class="result" data-p="5">
+      <h2>예상 장례비용 견적</h2>
+      <p class="sub">선택하신 내용을 바탕으로 산출한 예상 금액입니다.</p>
+      <div class="pick-summary" id="pickSummary"></div>
+      <div class="bill" id="bill"></div>
+      <p class="range-note">예상 범위 <b id="rangeLow">-</b> ~ <b id="rangeHigh">-</b></p>
+      <div class="disclaimer">
+        <b>※ 안내</b> 위 금액은 이해를 돕기 위한 <b>예시 견적</b>이며, 실제 비용은 장례식장·지역·상황에 따라 <b>±20% 내외</b> 차이가 날 수 있습니다.
+        정확한 견적은 24시간 전문 장례지도사 상담으로 확정해 드립니다. (월 납입금 없는 100% 후불제)
+      </div>
+      <div class="result-cta">
+        <a href="tel:16004409" class="btn btn-call">📞 1600-4409 전화상담</a>
+        <a href="https://pf.kakao.com/_xjxoegC/chat" target="_blank" rel="noopener" class="btn btn-kakao">💬 카카오톡 상담</a>
+        <button type="button" class="btn btn-print" onclick="window.print()">견적서 인쇄·저장</button>
+      </div>
+      <button class="btn btn-restart btn-block" onclick="location.reload()">↺ 다시 계산하기</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 플로팅 상담 -->
+<div class="float-call">
+  <a class="fc-tel" href="tel:16004409">전화<br>상담</a>
+  <a class="fc-kakao" href="inquiry.html">간편<br>상담</a>
+</div>
+
+<script src="assets/data/funeral-halls.js"></script>
+<script>
+const feHalls=window.NANUM_FUNERAL_HALLS||[];
+const feRegion=document.getElementById('feRegion');
+const feDistrict=document.getElementById('feDistrict');
+const feHall=document.getElementById('feHall');
+const feGuests=document.getElementById('feGuests');
+const feProduct=document.getElementById('feProduct');
+const feCalculate=document.getElementById('feCalculate');
+const feRegionOf=h=>(h.a||'').trim().split(/\s+/)[0]||'';
+const feDistrictOf=h=>(h.a||'').trim().split(/\s+/)[1]||'';
+const feWon=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+
+function feFillRegions(){
+  [...new Set(feHalls.map(feRegionOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(v=>{
+    feRegion.insertAdjacentHTML('beforeend',`<option value="${v}">${v}</option>`);
+  });
+}
+function feSetStep(step){
+  document.querySelectorAll('[data-fstep]').forEach(el=>el.classList.toggle('on',Number(el.dataset.fstep)<=step));
+}
+function feFillDistricts(){
+  const region=feRegion.value;
+  const rows=feHalls.filter(h=>feRegionOf(h)===region);
+  const districts=[...new Set(rows.map(feDistrictOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  feDistrict.innerHTML='<option value="">시·군·구를 선택하세요</option>'+districts.map(v=>`<option value="${v}">${v}</option>`).join('');
+  feDistrict.disabled=!region;
+  feHall.innerHTML='<option value="">장례식장을 선택하세요</option>';
+  feHall.disabled=true;
+  feGuests.value='';
+  feGuests.disabled=true;
+  feCalculate.disabled=true;
+  document.getElementById('feResult').classList.remove('on');
+  feSetStep(region?2:1);
+}
+function feFillHalls(){
+  const rows=feHalls.filter(h=>feRegionOf(h)===feRegion.value&&feDistrictOf(h)===feDistrict.value).sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+  feHall.innerHTML='<option value="">장례식장을 선택하세요</option>'+rows.map(h=>`<option value="${h.id}">${h.n}</option>`).join('');
+  feHall.disabled=!feDistrict.value;
+  feGuests.value='';
+  feGuests.disabled=true;
+  feCalculate.disabled=true;
+  document.getElementById('feResult').classList.remove('on');
+  feSetStep(feDistrict.value?3:2);
+}
+function feEnableGuests(){
+  feGuests.disabled=!feHall.value;
+  feGuests.value='';
+  feCalculate.disabled=true;
+  document.getElementById('feResult').classList.remove('on');
+  feSetStep(feHall.value?4:3);
+}
+function feUpdateButton(){
+  feCalculate.disabled=!(feHall.value&&feGuests.value);
+  document.getElementById('feResult').classList.remove('on');
+}
+function feRegionFactor(region){
+  if(['서울특별시','경기도','인천광역시'].includes(region))return 1.12;
+  if(['부산광역시','대구광역시','대전광역시','광주광역시','울산광역시','세종특별자치시'].includes(region))return 1.04;
+  return .96;
+}
+function feCalculateEstimate(){
+  const hall=feHalls.find(h=>h.id===feHall.value);
+  if(!hall)return;
+  const guests=Number(feGuests.value);
+  const factor=feRegionFactor(feRegionOf(hall))*(hall.pub==='공설'?.9:1);
+  const roomBase=guests<=50?900000:guests<=100?1400000:guests<=150?1900000:guests<=200?2400000:3200000;
+  const mealUnit=feRegionFactor(feRegionOf(hall))>1.1?24000:22000;
+  const rows=[
+    ['안치실 사용료','48시간 기준',420000*factor],
+    ['입관실 사용료','1회 기준',350000*factor],
+    ['빈소 사용료',`${guests}명 규모 · 48시간 기준`,roomBase*factor],
+    ['관리·청소비','시설 관리 예상',300000*factor],
+    ['조문객 식대',`${guests}명 × ${mealUnit.toLocaleString('ko-KR')}원`,guests*mealUnit],
+    ['기본 제단·제사상','선택 수준에 따라 변동',800000*factor]
+  ];
+  const facilityTotal=rows.reduce((sum,row)=>sum+row[2],0);
+  const productPrice=Number(feProduct.value);
+  const grand=facilityTotal+productPrice;
+  const productLabel=feProduct.options[feProduct.selectedIndex].textContent.split('·')[0].trim();
+  document.getElementById('feResultHall').textContent=hall.n;
+  document.getElementById('feResultAddress').textContent=`${hall.a} · ${hall.pub}`;
+  document.getElementById('feBillRows').innerHTML=rows.map(([name,sub,amount])=>`<div class="facility-bill-row"><b>${name}<small style="display:block;color:var(--muted);font-weight:400">${sub}</small></b><span>${feWon(amount)}</span></div>`).join('')+
+    `<div class="facility-bill-row"><b>장례식장 실비 예상</b><span>${feWon(facilityTotal)}</span></div>`+
+    `<div class="facility-bill-row"><b>${productPrice?productLabel:'나눔장례 상품 미선택'}</b><span>${productPrice?feWon(productPrice):'0원'}</span></div>`;
+  document.getElementById('feGrandTotal').textContent=feWon(grand);
+  document.getElementById('feRange').textContent=`예상 범위 ${feWon(grand*.8)} ~ ${feWon(grand*1.2)} · 화장장·장지 비용 별도`;
+  document.getElementById('feResult').classList.add('on');
+  feSetStep(5);
+  document.getElementById('feResult').scrollIntoView({behavior:'smooth',block:'center'});
+}
+feRegion.addEventListener('change',feFillDistricts);
+feDistrict.addEventListener('change',feFillHalls);
+feHall.addEventListener('change',feEnableGuests);
+feGuests.addEventListener('change',feUpdateButton);
+feProduct.addEventListener('change',()=>{if(document.getElementById('feResult').classList.contains('on'))feCalculateEstimate()});
+feCalculate.addEventListener('click',feCalculateEstimate);
+feFillRegions();
+</script>
+<script>
+const state={type:null,scale:null,scaleAmt:0,scaleLabel:'',product:null,productAmt:0,productLabel:'',typeLabel:'',addons:[]};
+let cur=1;
+
+function fmt(n){return n.toLocaleString('ko-KR')+'원';}
+
+// 옵션 선택
+document.querySelectorAll('.opts').forEach(group=>{
+  const single=group.dataset.single==='1';
+  const gname=group.dataset.group;
+  group.querySelectorAll('.opt').forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      if(single){
+        group.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+        opt.classList.add('sel');
+        const val=opt.dataset.val, label=opt.dataset.label, amt=+(opt.dataset.amt||0);
+        if(gname==='type'){state.type=val;state.typeLabel=label;}
+        if(gname==='scale'){state.scale=val;state.scaleAmt=amt;state.scaleLabel=label;}
+        if(gname==='product'){state.product=val;state.productAmt=amt;state.productLabel=label;renderProductDetail(val);}
+        // 다음버튼 활성화
+        const nav=opt.closest('.panel').querySelector('[data-next]');
+        if(nav) nav.disabled=false;
+      }else{
+        opt.classList.toggle('sel');
+        const val=opt.dataset.val;
+        if(opt.classList.contains('sel')){
+          state.addons.push({val,label:opt.dataset.label,amt:+opt.dataset.amt});
+        }else{
+          state.addons=state.addons.filter(a=>a.val!==val);
+        }
+      }
+    });
+  });
+});
+
+function goStep(n){
+  cur=n;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',+p.dataset.p===n));
+  document.querySelector('.result').classList.toggle('on',n===5);
+  // 스텝바
+  document.querySelectorAll('.steps .step').forEach(s=>{
+    const sn=+s.dataset.s;
+    s.classList.toggle('active',sn===n);
+    s.classList.toggle('done',sn<n);
+  });
+  if(n===3) updateRecommendation();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const recommendations={small:'p230',medium:'p330',large:'p430'};
+const productDetails={
+  p230:{
+    name:'나눔장례 230',price:'230만원',
+    items:[
+      ['상품 유형','기본형 · 화장용'],
+      ['장례지도사','1명 · 입관 시 2명<br>3일 상주 및 장지 동행'],
+      ['수의','고급형 저마 100% 수의 · 기계직'],
+      ['관','오동나무 규격관'],
+      ['입관용품','궁중대렴·관보·결관바·탈지면·알코올·경전·예단·염베 2필'],
+      ['상복','남성 4벌 · 여성 4벌'],
+      ['장례도우미','3명 · 1인 10시간 · 총 30시간'],
+      ['장의차량','40인승 버스 또는 리무진 택1 · 왕복 200km'],
+      ['빈소용품','향·양초·혼백·방명록·부의록·위패'],
+      ['유골함','일반 유골함'],
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+    ]
+  },
+  p330:{
+    name:'나눔장례 330',price:'330만원',
+    items:[
+      ['상품 유형','일반형 · 화장/매장용'],
+      ['장례지도사','1명 · 입관 시 2명<br>3일 상주 및 장지 동행'],
+      ['수의','고급형 대마 100% 수의 · 기계직'],
+      ['관','오동나무 규격관'],
+      ['입관용품','궁중대렴·관보·결관바·탈지면·알코올·경전·예단·염베 2필'],
+      ['상복','남성 7벌 · 여성 7벌'],
+      ['장례도우미','5명 · 1인 10시간 · 총 50시간'],
+      ['장의차량','40인승 버스 + 고인전용 고급 리무진 · 왕복 200km'],
+      ['빈소용품','향·양초·혼백·방명록·부의록·위패·헌화 30송이'],
+      ['유골함','고급 2중 진공함'],
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+    ]
+  },
+  p430:{
+    name:'나눔장례 430',price:'430만원',
+    items:[
+      ['상품 유형','고급형 · 매장용'],
+      ['장례지도사','1명 · 입관 시 2명<br>3일 상주 및 장지 동행'],
+      ['수의','최고급 매장용 대마 100% 수의 · 수제직'],
+      ['관','솔송나무 규격관 · 화장 시 명품 3중 진공함'],
+      ['입관용품','궁중대렴·관보·결관바·탈지면·알코올·경전·예단·염베 2필'],
+      ['상복','남성 10벌 · 여성 필요량'],
+      ['장례도우미','6명 · 1인 10시간 · 총 60시간'],
+      ['장의차량','40인승 버스 + 고인전용 고급 리무진 · 왕복 400km'],
+      ['빈소용품','향·양초·혼백·방명록·부의록·위패·헌화 50송이'],
+      ['유골함','명품 3중 진공함 · 화장 시 제공'],
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+    ]
+  },
+  mubin:{
+    name:'나눔장례 무빈소',price:'상담 후 확정',
+    items:[
+      ['상품 유형','무빈소 · 화장용'],
+      ['장례지도사','1명 · 입관 시 2명 · 장지 동행'],
+      ['수의','고급 갖은수의'],
+      ['관','오동나무 규격관'],
+      ['입관용품','관보·결관바·탈지면·알코올·경전·예단'],
+      ['상복','남성 2벌 · 여성 2벌'],
+      ['장례도우미','미포함'],
+      ['장의차량','이송전용 앰뷸런스 1대 · 화장장까지'],
+      ['유골함','목함(산골함)'],
+      ['기타 서비스','고인 메이크업·화장접수·행정업무·사후관리·장지 상담']
+    ]
+  }
+};
+function productDetailMarkup(detail){
+  return `<div class="product-detail-head"><h3>${detail.name} 전체 구성품</h3><strong>${detail.price}</strong></div><div class="product-detail-grid">${detail.items.map(([k,v])=>`<div class="product-spec"><b>${k}</b><span>${v}</span></div>`).join('')}</div><div class="product-detail-note">장례식장 시설료·음식·제물·화장장·묘지 비용은 별도입니다. 지역과 현장 상황, 규격 외 관·주문 수의, 차량 초과 거리에 따라 추가비용이 발생할 수 있으며 최종 금액은 접수 전 안내합니다.</div>`;
+}
+function renderProductDetail(val){
+  const detail=productDetails[val];
+  const box=document.getElementById('productDetail');
+  if(!detail){box.classList.remove('show');box.innerHTML='';return;}
+  box.innerHTML=productDetailMarkup(detail);
+  box.classList.add('show');
+}
+function updateRecommendation(){
+  if(preset && !state.product){
+    const presetOpt=document.querySelector(`.opt[data-val="${preset}"]`);
+    if(presetOpt) presetOpt.click();
+  }
+  const val=recommendations[state.scale];
+  const box=document.getElementById('recommendBox');
+  if(!val){box.classList.remove('show');return;}
+  const opt=document.querySelector(`.opt[data-val="${val}"]`);
+  document.getElementById('recommendName').textContent=opt.dataset.label.replace('만원','');
+  document.getElementById('pickRecommend').dataset.val=val;
+  box.classList.add('show');
+}
+document.getElementById('pickRecommend').addEventListener('click',e=>{
+  const opt=document.querySelector(`.opt[data-val="${e.currentTarget.dataset.val}"]`);
+  if(opt) opt.click();
+});
+
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
+  if(cur===4){calcResult();goStep(5);}
+  else goStep(cur+1);
+}));
+document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>goStep(cur-1)));
+
+function calcResult(){
+  const rows=[];
+  rows.push({k:'나눔장례 상품',sub:state.productLabel,v:state.productAmt,consult:state.product==='mubin'});
+  rows.push({k:'장례식장 실비 (예상)',sub:state.scaleLabel+' 규모 · 빈소·식대 등',v:state.scaleAmt});
+  state.addons.forEach(a=>rows.push({k:a.label,sub:'추가 옵션',v:a.amt}));
+  let total=rows.reduce((s,r)=>s+r.v,0);
+
+  // 요약칩
+  const chips=[state.typeLabel,state.scaleLabel,state.productLabel].concat(state.addons.map(a=>a.label));
+  document.getElementById('pickSummary').innerHTML=chips.map(c=>`<span>${c}</span>`).join('');
+
+  // 청구서
+  let html='';
+  rows.forEach(r=>{html+=`<div class="row"><div class="k">${r.k}<small>${r.sub}</small></div><div class="v">${r.consult?'상담 후 확정':fmt(r.v)}</div></div>`;});
+  html+=`<div class="row total"><div class="k">예상 합계</div><div class="v">${fmt(total)}</div></div>`;
+  document.getElementById('bill').innerHTML=html;
+
+  document.getElementById('rangeLow').textContent=fmt(Math.round(total*0.8/10000)*10000);
+  document.getElementById('rangeHigh').textContent=fmt(Math.round(total*1.2/10000)*10000);
+}
+
+const preset=new URLSearchParams(location.search).get('product');
+if(preset && productDetails[preset]){
+  const presetBox=document.getElementById('presetProductDetail');
+  presetBox.innerHTML=productDetailMarkup(productDetails[preset]);
+  presetBox.classList.add('show');
+}
+</script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

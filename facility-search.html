@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전국 장례식장 찾기 | 나눔라이프(주)</title>
+<meta name="description" content="전국 장례식장 1,083곳의 주소, 전화번호, 편의시설을 나눔라이프 홈페이지 안에서 검색하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.finder-hero{background:linear-gradient(145deg,rgba(15,35,64,.97),rgba(27,58,107,.9)),url('assets/img/main/s33_pc.jpg') center/cover;color:#fff;padding:72px 0 92px;text-align:center}
+.finder-hero h1{color:#fff;font-size:42px;margin:10px 0 15px}
+.finder-hero p{max-width:720px;margin:auto;color:#dbe3ef;font-size:16px}
+.finder-wrap{max-width:1200px;margin:-44px auto 90px;padding:0 24px;position:relative}
+.finder-panel{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px}
+.finder-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.finder-intro h2{font-size:26px;margin-bottom:5px}
+.finder-intro p{color:var(--muted);font-size:14px}
+.source-chip{flex:none;background:#f6f3ec;border:1px solid #e3dac8;border-radius:999px;padding:8px 13px;color:#705a30;font-size:12px;font-weight:700}
+.finder-form{display:grid;grid-template-columns:1fr 1fr 1.7fr auto;gap:12px;align-items:end}
+.field{display:grid;gap:7px}
+.field label{font-size:12px;color:var(--navy);font-weight:700}
+.field select,.field input{width:100%;height:49px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:#fff;font:inherit;color:var(--ink);outline:none}
+.field select:focus,.field input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,58,107,.08)}
+.search-btn{height:49px;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 28px;font:inherit;font-weight:700;cursor:pointer}
+.filter-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.filter-label{font-size:12px;font-weight:700;color:var(--navy);margin-right:2px}
+.toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.toggle input{position:absolute;opacity:0;pointer-events:none}
+.toggle span{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text);font-size:13px;padding:8px 13px;transition:.2s}
+.toggle input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.reset-btn{margin-left:auto;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:34px 0 15px}
+.result-count{font-size:20px;font-weight:700;color:var(--ink)}
+.result-count strong{color:var(--gold)}
+.result-note{color:var(--muted);font-size:12px}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.hall-card{border:1px solid var(--line);border-radius:15px;padding:21px;background:#fff;transition:.22s}
+.hall-card:hover{border-color:#c8b184;box-shadow:var(--shadow-sm);transform:translateY(-2px)}
+.hall-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.hall-card h3{font-family:"Noto Sans KR",sans-serif;font-size:18px;font-weight:700;line-height:1.45}
+.public-badge{flex:none;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700;background:#edf3fb;color:var(--navy)}
+.public-badge.private{background:#f6f3ec;color:#786544}
+.hall-address{color:var(--text);font-size:14px;margin-top:10px;min-height:46px}
+.hall-tel{display:inline-block;color:var(--navy);font-size:14px;font-weight:700;margin-top:6px}
+.amenities{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.amenity{font-size:11px;padding:5px 8px;border-radius:7px;background:#f4f6f9;color:#5f6b7a}
+.amenity.off{color:#a4a9b1;text-decoration:line-through;background:#fafafa}
+.hall-actions{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding-top:15px;border-top:1px solid #eee}
+.updated{font-size:11px;color:var(--muted)}
+.detail-btn{border:0;border-radius:8px;background:var(--ink);color:#fff;padding:9px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;border:1px dashed #d7d1c5;border-radius:15px;padding:60px 20px;color:var(--muted)}
+.pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:28px 0 10px}
+.page-btn{min-width:38px;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.page-btn.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.page-btn:disabled{opacity:.35;cursor:default}
+.finder-guide{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-top:26px}
+.guide-box{border-radius:14px;padding:22px 24px;background:#fff8ec;border:1px solid #ead9b4;color:#765e31;font-size:13px;line-height:1.75}
+.guide-box.dark{background:var(--ink);border-color:var(--ink);color:#dbe3ef}
+.guide-box strong{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+.guide-box.dark strong{color:#fff}
+.guide-box a{display:inline-flex;margin-top:10px;color:inherit;font-weight:700;border-bottom:1px solid currentColor}
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,14,26,.72)}
+.modal.on{display:flex}
+.modal-card{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:31px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal-close{position:absolute;right:18px;top:14px;border:0;background:transparent;font-size:30px;color:var(--muted);cursor:pointer}
+.modal-card h2{font-family:"Noto Sans KR",sans-serif;font-size:25px;margin:10px 45px 6px 0}
+.modal-address{font-size:15px;color:var(--text);margin-top:12px}
+.modal-tel{display:inline-block;color:var(--navy);font-size:21px;font-weight:700;margin-top:6px}
+.detail-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:22px}
+.detail-item{display:flex;justify-content:space-between;gap:10px;border-radius:9px;background:#f5f6f8;padding:11px 13px;font-size:13px}
+.detail-item b{color:var(--navy)}
+.modal-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:23px}
+.modal-actions a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:9px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;text-align:center}
+.modal-actions a.map{background:#f4efe3;color:#70582c}
+.modal-actions a.consult{background:var(--gold)}
+@media(max-width:900px){
+  .finder-form{grid-template-columns:1fr 1fr}.finder-form .keyword{grid-column:1/-1}.search-btn{grid-column:1/-1}
+  .result-grid{grid-template-columns:1fr}.finder-guide{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .finder-hero{padding:52px 0 76px}.finder-hero h1{font-size:31px}
+  .finder-panel{padding:23px 18px}.finder-intro{display:block}.source-chip{display:inline-block;margin-top:12px}
+  .finder-form{grid-template-columns:1fr}.finder-form .keyword,.search-btn{grid-column:auto}
+  .reset-btn{width:100%;text-align:left;margin-top:5px}.result-head{display:block}.result-note{margin-top:3px}
+  .hall-address{min-height:0}.modal-card{padding:27px 20px}.detail-list{grid-template-columns:1fr}.modal-actions{grid-template-columns:1fr}
+}
+</style>
+
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/logo.png">
+<link rel="canonical" href="https://www.nanumfs.co.kr/facility-search.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나눔라이프(주)">
+<meta property="og:title" content="전국 장례식장 찾기 | 나눔라이프(주)">
+<meta property="og:description" content="전국 장례식장 1,083곳의 주소, 전화번호, 편의시설을 나눔라이프 홈페이지 안에서 검색하세요.">
+<meta property="og:url" content="https://www.nanumfs.co.kr/facility-search.html">
+<meta property="og:image" content="https://www.nanumfs.co.kr/assets/img/main/s1_pc.jpg">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전국 장례식장 찾기 | 나눔라이프(주)">
+<meta name="twitter:description" content="전국 장례식장 1,083곳의 주소, 전화번호, 편의시설을 나눔라이프 홈페이지 안에서 검색하세요.">
+<meta name="twitter:image" content="https://www.nanumfs.co.kr/assets/img/main/s1_pc.jpg">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <div class="tb-left">경기 안산시 상록구 용신로 411-1 (본오동) 3층</div>
+    <div class="tb-right"><span>24시간 장례상담 <strong>1600-4409</strong></span><a href="location.html">오시는 길</a></div>
+  </div>
+</div>
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="assets/img/logo.png" alt="나눔라이프(주)"></a>
+    <nav class="nav">
+      <div class="mi"><a href="company.html">회사소개</a><div class="drop"><a href="company.html">회사소개</a><a href="greeting.html">임직원인사글</a><a href="network.html">전국의전현황</a><a href="location.html">오시는길</a></div></div>
+      <div class="mi"><a href="biz.html">기업고객</a><div class="drop"><a href="biz.html">기업제휴안내</a><a href="biz-process.html">이용절차</a><a href="clients.html">기업고객회사</a><a href="manpower.html">기업인력파견</a></div></div>
+      <div class="mi"><a href="products.html">상품안내</a><div class="drop"><a href="products.html">나눔장례상품</a><a href="burial.html">나눔장지상품</a></div></div>
+      <div class="mi"><a href="process.html">이용안내</a><div class="drop"><a href="process.html">이용안내</a><a href="inquiry.html">상담문의</a></div></div>
+      <div class="mi"><a href="reviews.html">장례후기</a><div class="drop"><a href="reviews.html">장례후기</a><a href="obituary.html">부고알림</a></div></div>
+      <div class="mi"><a href="notice.html">고객센터</a><div class="drop"><a href="notice.html">공지사항</a><a href="info-board.html">장례정보</a></div></div>
+      <div class="mi"><a href="academy.html">장례지도사교육원</a><div class="drop"><a href="academy.html">입학안내 및 시설안내</a><a href="academy.html#faculty">교수진 소개</a><a href="https://m.place.naver.com/place/1436585154/review/visitor?entry=pll" target="_blank" rel="noopener">교육현장 네이버리뷰</a><a href="edu-gallery.html">교육현장 포토갤러리</a><a href="edu-notice.html">교육원 공지사항</a></div></div>
+    </nav>
+    <div class="header-cta">
+      <a href="estimate.html" class="btn btn-primary">🧮 무료 견적</a>
+      <button class="hamburger" aria-label="메뉴" onclick="document.getElementById('mnav').classList.add('open')"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav" id="mnav">
+  <button class="close" onclick="document.getElementById('mnav').classList.remove('open')">&times;</button>
+  <div class="mgroup"><span>회사소개</span><a href="company.html">회사소개</a><a href="greeting.html">임직원인사글</a><a href="network.html">전국의전현황</a><a href="location.html">오시는길</a></div>
+  <div class="mgroup"><span>기업고객</span><a href="biz.html">기업제휴안내</a><a href="biz-process.html">이용절차</a><a href="clients.html">기업고객회사</a><a href="manpower.html">기업인력파견</a></div>
+  <div class="mgroup"><span>상품안내</span><a href="products.html">나눔장례상품</a><a href="burial.html">나눔장지상품</a></div>
+  <div class="mgroup"><span>이용안내</span><a href="process.html">이용안내</a><a href="inquiry.html">상담문의</a></div>
+  <div class="mgroup"><span>장례후기</span><a href="reviews.html">장례후기</a><a href="obituary.html">부고알림</a></div>
+  <div class="mgroup"><span>고객센터</span><a href="notice.html">공지사항</a><a href="info-board.html">장례정보</a></div>
+  <div class="mgroup"><span>장례지도사교육원</span><a href="academy.html">입학안내 및 시설안내</a><a href="academy.html#faculty">교수진 소개</a><a href="edu-gallery.html">교육현장 포토갤러리</a><a href="edu-notice.html">교육원 공지사항</a></div>
+  <div class="mgroup"><span>바로가기</span><a href="estimate.html">견적 계산기</a><a href="facility-search.html">장례식장 찾기</a></div>
+</div>
+
+<section class="finder-hero">
+  <div class="wrap">
+    <span class="eyebrow">FUNERAL HALL DIRECTORY</span>
+    <h1>전국 장례식장 찾기</h1>
+    <p>외부 지도만 열리는 방식이 아닙니다. 나눔라이프 홈페이지 안에서 지역·시설명·편의시설을 검색하고 상세정보까지 확인할 수 있습니다.</p>
+  </div>
+</section>
+
+<main class="finder-wrap">
+  <section class="finder-panel">
+    <div class="finder-intro">
+      <div>
+        <h2>지역과 조건으로 장례식장을 찾아보세요</h2>
+        <p>시설명, 주소, 전화번호와 주요 편의시설 정보를 한 번에 확인할 수 있습니다.</p>
+      </div>
+      <span class="source-chip">보건복지부 e하늘 공개정보 기준</span>
+    </div>
+    <form class="finder-form" id="finderForm">
+      <div class="field">
+        <label for="region">시·도</label>
+        <select id="region"><option value="">전국</option></select>
+      </div>
+      <div class="field">
+        <label for="district">시·군·구</label>
+        <select id="district" disabled><option value="">전체</option></select>
+      </div>
+      <div class="field keyword">
+        <label for="keyword">시설명 또는 주소</label>
+        <input id="keyword" type="search" placeholder="예: 안산, 고려대구로병원">
+      </div>
+      <button class="search-btn" type="submit">검색하기</button>
+    </form>
+    <div class="filter-row" aria-label="상세 조건">
+      <span class="filter-label">운영</span>
+      <label class="toggle"><input type="radio" name="publicType" value="" checked><span>전체</span></label>
+      <label class="toggle"><input type="radio" name="publicType" value="공설"><span>공설</span></label>
+      <label class="toggle"><input type="radio" name="publicType" value="사설"><span>사설</span></label>
+      <span class="filter-label">편의시설</span>
+      <label class="toggle"><input type="checkbox" name="amenity" value="p"><span>주차장</span></label>
+      <label class="toggle"><input type="checkbox" name="amenity" value="m"><span>식당</span></label>
+      <label class="toggle"><input type="checkbox" name="amenity" value="w"><span>유족대기실</span></label>
+      <label class="toggle"><input type="checkbox" name="amenity" value="d"><span>장애인 편의</span></label>
+      <label class="toggle"><input type="checkbox" name="amenity" value="s"><span>매점</span></label>
+      <button class="reset-btn" type="button" id="resetBtn">조건 초기화</button>
+    </div>
+
+    <div class="result-head">
+      <div class="result-count">검색 결과 <strong id="resultCount">0</strong>곳</div>
+      <div class="result-note" id="dataNote">시설정보를 불러오는 중입니다.</div>
+    </div>
+    <div class="result-grid" id="resultGrid"></div>
+    <div class="pagination" id="pagination" aria-label="검색 결과 페이지"></div>
+  </section>
+
+  <div class="finder-guide">
+    <div class="guide-box">
+      <strong>시설 정보 확인 안내</strong>
+      시설명·주소·전화번호·편의시설은 보건복지부 e하늘 장사정보서비스 공개자료를 바탕으로 표시합니다. 실제 빈소 가능 여부, 이용료, 주차 가능 대수는 방문 전에 해당 시설에 다시 확인해 주세요.
+    </div>
+    <div class="guide-box dark">
+      <strong>어디가 적합한지 모르시겠다면</strong>
+      거리뿐 아니라 예상 조문객, 빈소 규모, 이동 동선까지 장례지도사가 함께 살펴드립니다.
+      <a href="tel:16004409">24시간 상담 1600-4409</a>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="modalClose" aria-label="닫기">&times;</button>
+    <span class="eyebrow">FACILITY DETAIL</span>
+    <h2 id="modalTitle"></h2>
+    <span class="public-badge" id="modalBadge"></span>
+    <p class="modal-address" id="modalAddress"></p>
+    <a class="modal-tel" id="modalTel"></a>
+    <div class="detail-list" id="modalAmenities"></div>
+    <div class="modal-actions">
+      <a id="modalCall">시설에 전화</a>
+      <a class="map" id="modalMap" target="_blank" rel="noopener">지도에서 위치 보기</a>
+      <a class="consult" href="tel:16004409">나눔라이프 상담</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="ftop" style="display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:32px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08)">
+      <div><img class="flogo" src="assets/img/logo.png" alt="나눔라이프(주)"><p class="info-line">내 가족과 같은 마음으로 나눔과 섬김을 실천하는<br>장례토탈 서비스 전문기업입니다</p></div>
+      <div><h4>회사소개 · 상품</h4><ul><li><a href="company.html">회사소개</a></li><li><a href="products.html">나눔장례상품</a></li><li><a href="burial.html">나눔장지상품</a></li><li><a href="process.html">이용안내</a></li><li><a href="estimate.html">견적 계산기</a></li></ul></div>
+      <div><h4>기업 · 고객센터</h4><ul><li><a href="biz.html">기업제휴안내</a></li><li><a href="reviews.html">장례후기</a></li><li><a href="obituary.html">부고알림</a></li><li><a href="notice.html">공지사항</a></li><li><a href="academy.html">장례지도사교육원</a></li></ul></div>
+      <div><h4>회사정보</h4><p class="info-line"><b>상호</b> 나눔라이프(주)<br><b>대표</b> 이웅길<br><b>주소</b> 경기 안산시 상록구 용신로 411-1 (본오동) 3층<br><b>TEL</b> 1600-4409 · <b>FAX</b> 0505-044-4409<br><b>사업자</b> 791-81-01517<br><b>통신판매</b> 제2022-경기안산-0589호</p></div>
+    </div>
+    <div class="copy"><span>© 나눔라이프(주). All Rights Reserved.</span><span>더 바른 장례 더 좋은 장례</span></div>
+  </div>
+</footer>
+<div class="float-call"><a class="fc-tel" href="tel:16004409">전화<br>상담</a></div>
+
+<script src="assets/data/funeral-halls.js"></script>
+<script>
+const halls=window.NANUM_FUNERAL_HALLS||[];
+const meta=window.NANUM_FUNERAL_HALLS_META||{};
+const pageSize=20;
+let filtered=halls.slice();
+let currentPage=1;
+const regionEl=document.getElementById('region');
+const districtEl=document.getElementById('district');
+const keywordEl=document.getElementById('keyword');
+const gridEl=document.getElementById('resultGrid');
+const countEl=document.getElementById('resultCount');
+const paginationEl=document.getElementById('pagination');
+const regionOf=hall=>(hall.a||'').trim().split(/\s+/)[0]||'';
+const districtOf=hall=>(hall.a||'').trim().split(/\s+/)[1]||'';
+const formatCount=n=>new Intl.NumberFormat('ko-KR').format(n);
+
+function fillRegions(){
+  [...new Set(halls.map(regionOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).forEach(region=>{
+    regionEl.insertAdjacentHTML('beforeend',`<option value="${region}">${region}</option>`);
+  });
+}
+function fillDistricts(){
+  const region=regionEl.value;
+  const districts=[...new Set(halls.filter(h=>!region||regionOf(h)===region).map(districtOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  districtEl.innerHTML='<option value="">전체</option>'+districts.map(v=>`<option value="${v}">${v}</option>`).join('');
+  districtEl.disabled=!region;
+}
+function selectedPublic(){
+  return document.querySelector('input[name="publicType"]:checked').value;
+}
+function selectedAmenities(){
+  return [...document.querySelectorAll('input[name="amenity"]:checked')].map(el=>el.value);
+}
+function applyFilters(){
+  const region=regionEl.value;
+  const district=districtEl.value;
+  const keyword=keywordEl.value.trim().toLowerCase();
+  const publicType=selectedPublic();
+  const amenities=selectedAmenities();
+  filtered=halls.filter(h=>{
+    if(region&&regionOf(h)!==region)return false;
+    if(district&&districtOf(h)!==district)return false;
+    if(publicType&&h.pub!==publicType)return false;
+    if(keyword&&!`${h.n} ${h.a}`.toLowerCase().includes(keyword))return false;
+    if(amenities.some(key=>!h[key]))return false;
+    return true;
+  });
+  currentPage=1;
+  render();
+}
+function amenityChip(label,on){
+  return `<span class="amenity${on?'':' off'}">${label}</span>`;
+}
+function card(h){
+  return `<article class="hall-card">
+    <div class="hall-top"><h3>${h.n}</h3><span class="public-badge ${h.pub==='사설'?'private':''}">${h.pub}</span></div>
+    <p class="hall-address">${h.a}</p>
+    ${h.t?`<a class="hall-tel" href="tel:${h.t.replace(/[^0-9]/g,'')}">${h.t}</a>`:'<span class="hall-tel">전화번호 확인 필요</span>'}
+    <div class="amenities">${amenityChip('주차장',h.p)}${amenityChip('식당',h.m)}${amenityChip('유족대기실',h.w)}${amenityChip('장애인 편의',h.d)}${amenityChip('매점',h.s)}</div>
+    <div class="hall-actions"><span class="updated">정보 갱신 ${h.u||'확인 필요'}</span><button type="button" class="detail-btn" data-id="${h.id}">시설정보 보기</button></div>
+  </article>`;
+}
+function render(){
+  countEl.textContent=formatCount(filtered.length);
+  document.getElementById('dataNote').textContent=`전체 ${formatCount(meta.count||halls.length)}개 시설 · ${meta.source||'공개정보'} 기준`;
+  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+  if(currentPage>pages)currentPage=pages;
+  const start=(currentPage-1)*pageSize;
+  const rows=filtered.slice(start,start+pageSize);
+  gridEl.innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">선택한 조건에 맞는 장례식장이 없습니다.<br>검색 조건을 줄여 다시 확인해 주세요.</div>';
+  renderPagination(pages);
+}
+function renderPagination(pages){
+  if(filtered.length<=pageSize){paginationEl.innerHTML='';return;}
+  let nums=[];
+  const from=Math.max(1,currentPage-2);
+  const to=Math.min(pages,from+4);
+  for(let i=Math.max(1,to-4);i<=to;i++)nums.push(i);
+  paginationEl.innerHTML=`<button class="page-btn" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>이전</button>`+
+    nums.map(n=>`<button class="page-btn ${n===currentPage?'on':''}" data-page="${n}">${n}</button>`).join('')+
+    `<button class="page-btn" data-page="${currentPage+1}" ${currentPage===pages?'disabled':''}>다음</button>`;
+}
+function openDetail(id){
+  const h=halls.find(row=>row.id===id);
+  if(!h)return;
+  document.getElementById('modalTitle').textContent=h.n;
+  const badge=document.getElementById('modalBadge');
+  badge.textContent=h.pub;
+  badge.className=`public-badge ${h.pub==='사설'?'private':''}`;
+  document.getElementById('modalAddress').textContent=h.a;
+  const tel=document.getElementById('modalTel');
+  tel.textContent=h.t||'전화번호 확인 필요';
+  tel.href=h.t?`tel:${h.t.replace(/[^0-9]/g,'')}`:'#';
+  document.getElementById('modalCall').href=tel.href;
+  document.getElementById('modalMap').href=`https://map.naver.com/p/search/${encodeURIComponent(`${h.n} ${h.a}`)}`;
+  const details=[['운영 구분',h.pub],['주차장',h.p?'있음':'정보 없음'],['식당',h.m?'있음':'정보 없음'],['유족대기실',h.w?'있음':'정보 없음'],['장애인 편의시설',h.d?'있음':'정보 없음'],['매점',h.s?'있음':'정보 없음'],['시설정보 갱신일',h.u||'확인 필요']];
+  document.getElementById('modalAmenities').innerHTML=details.map(([k,v])=>`<div class="detail-item"><b>${k}</b><span>${v}</span></div>`).join('');
+  document.getElementById('detailModal').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('detailModal').classList.remove('on');
+  document.body.style.overflow='';
+}
+regionEl.addEventListener('change',()=>{fillDistricts();applyFilters()});
+districtEl.addEventListener('change',applyFilters);
+document.getElementById('finderForm').addEventListener('submit',e=>{e.preventDefault();applyFilters()});
+document.querySelectorAll('input[name="publicType"],input[name="amenity"]').forEach(el=>el.addEventListener('change',applyFilters));
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  document.getElementById('finderForm').reset();
+  document.querySelectorAll('input[name="amenity"]').forEach(el=>el.checked=false);
+  document.querySelector('input[name="publicType"][value=""]').checked=true;
+  fillDistricts();
+  applyFilters();
+});
+gridEl.addEventListener('click',e=>{const btn=e.target.closest('[data-id]');if(btn)openDetail(btn.dataset.id)});
+paginationEl.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-page]');
+  if(!btn||btn.disabled)return;
+  currentPage=Number(btn.dataset.page);
+  render();
+  document.querySelector('.result-head').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('detailModal').addEventListener('click',e=>{if(e.target.id==='detailModal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+fillRegions();
+fillDistricts();
+render();
+</script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
