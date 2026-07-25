@@ -37,3 +37,19 @@
     open(t.currentSrc || t.src, cap);
   });
 })();
+
+/* 콘텐츠 보호 — 우클릭 금지 · 이미지 드래그/저장 방지 */
+(function () {
+  if (window.__nlGuard) return;
+  window.__nlGuard = true;
+  // 우클릭(컨텍스트 메뉴) 금지 — 단, 입력창에서는 허용(붙여넣기 등)
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+  });
+  // 이미지 드래그로 저장 방지
+  document.addEventListener('dragstart', function (e) {
+    if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+  });
+})();

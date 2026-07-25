@@ -1066,3 +1066,6 @@ a.svc{color:inherit;text-decoration:none;display:flex;flex-direction:column;just
 a.svc:hover{border-color:var(--gold-soft)}
 .svc .svc-go{margin-top:12px;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.01em}
 a.svc:hover .svc-go{color:var(--navy)}
+
+/* 콘텐츠 보호 — 이미지 드래그/롱프레스 저장 방지 */
+img{-webkit-user-drag:none;-khtml-user-drag:none;-moz-user-drag:none;-o-user-drag:none;user-drag:none;-webkit-touch-callout:none;}
