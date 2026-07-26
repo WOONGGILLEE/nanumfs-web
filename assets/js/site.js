@@ -52,4 +52,30 @@
   document.addEventListener('dragstart', function (e) {
     if (e.target && e.target.tagName === 'IMG') e.preventDefault();
   });
+  // 텍스트 선택(드래그) 방지 — 입력창은 예외
+  function isEditable(t) {
+    return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  }
+  document.addEventListener('selectstart', function (e) {
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+  });
+  // 복사·소스보기·개발자도구 단축키 차단
+  document.addEventListener('keydown', function (e) {
+    if (isEditable(e.target)) return;
+    var k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x' || k === 'a' || k === 's' || k === 'u' || k === 'p')) {
+      e.preventDefault();
+      return;
+    }
+    if (k === 'f12') { e.preventDefault(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) {
+      e.preventDefault();
+    }
+  });
+  // 복사 이벤트 자체도 차단
+  document.addEventListener('copy', function (e) {
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+  });
 })();
