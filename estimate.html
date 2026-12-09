@@ -624,7 +624,7 @@ const productDetails={
       ['장의차량','28~40인승 장의버스 또는 리무진 택1 · 왕복 200km'],
       ['빈소용품','향·양초·혼백·방명록·부의록·위패'],
       ['유골함','일반 유골함'],
-      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
     ]
   },
   p330:{
@@ -640,7 +640,7 @@ const productDetails={
       ['장의차량','28~40인승 장의버스 + 고인전용 고급 리무진 · 왕복 200km'],
       ['빈소용품','향·양초·혼백·방명록·부의록·위패·헌화 30송이'],
       ['유골함','고급 2중 진공함'],
-      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
     ]
   },
   p430:{
@@ -656,7 +656,7 @@ const productDetails={
       ['장의차량','28~40인승 장의버스 + 고인전용 고급 리무진 · 왕복 400km'],
       ['빈소용품','향·양초·혼백·방명록·부의록·위패·헌화 50송이'],
       ['유골함','명품 3중 진공함 · 화장 시 제공'],
-      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
+      ['기타 서비스','고인 메이크업·꽃관장식·왕실궁중대렴·행정/장지 상담·일회용품/편의용품/영정사진 중 택1']
     ]
   },
   mubin:{
@@ -676,7 +676,7 @@ const productDetails={
   }
 };
 function productDetailMarkup(detail){
-  return `<div class="product-detail-head"><h3>${detail.name} 전체 구성품</h3><strong>${detail.price}</strong></div><div class="product-detail-grid">${detail.items.map(([k,v])=>`<div class="product-spec"><b>${k}</b><span>${v}</span></div>`).join('')}</div><div class="product-detail-note">장례식장 시설료·음식·제물·화장장·묘지 비용은 별도입니다. 지역과 현장 상황, 규격 외 관·주문 수의, 차량 초과 거리에 따라 추가비용이 발생할 수 있으며 최종 금액은 접수 전 안내합니다.</div>`;
+  return `<div class="product-detail-head"><h3>${detail.name} 전체 구성품</h3><strong>${detail.price}</strong></div><div class="product-detail-grid">${detail.items.map(([k,v])=>`<div class="product-spec"><b>${k}</b><span>${v}</span></div>`).join('')}</div><div class="product-detail-note"><span class="nw">장례식장 시설료·</span><span class="nw">음식·제물·</span><span class="nw">화장장·묘지 비용은 별도입니다.</span><br><span class="nw">지역과 현장 상황,</span> <span class="nw">규격 외 관·주문 수의,</span> <span class="nw">차량 초과 거리에 따라</span> <span class="nw">추가비용이 발생할 수 있으며</span> <span class="nw">최종 금액은 접수 전 안내합니다.</span></div>`;
 }
 function renderProductDetail(val){
   const detail=productDetails[val];
